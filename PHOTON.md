@@ -30,6 +30,8 @@ the upstream base commit here when syncing. Promotion requires every
 `@photon-hq/standard-openapi@0.2.9`, the first stable release of the
 `0.2.9-photon.3` converter line.
 
+`1.3.2` makes a validator's declared `media` set the documented request body media type; an empty `media` counts as unset. Upstream fixed the same bug with a different shape (`options?.media ? [media] : …`), so expect a conflict at that line in `src/handler.ts` when syncing.
+
 Keep the upstream MIT license and compare the response-copy patch when syncing
 upstream or switching consumers back to the upstream package.
 

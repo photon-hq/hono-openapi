@@ -653,6 +653,14 @@ describe("request body media type", () => {
         (c) => c.body(null),
       )
       .post(
+        "/declared-json",
+        describeRoute({ responses: { 200: { description: "OK" } } }),
+        validator("json", body, undefined, {
+          media: "application/vnd.photon.event+json",
+        }),
+        (c) => c.body(null),
+      )
+      .post(
         "/json",
         describeRoute({ responses: { 200: { description: "OK" } } }),
         validator("json", body),
@@ -667,6 +675,9 @@ describe("request body media type", () => {
       );
 
     expect(media("/declared")).toEqual(["application/x-www-form-urlencoded"]);
+    expect(media("/declared-json")).toEqual([
+      "application/vnd.photon.event+json",
+    ]);
     expect(media("/form")).toEqual(["multipart/form-data"]);
     expect(media("/json")).toEqual(["application/json"]);
   });
