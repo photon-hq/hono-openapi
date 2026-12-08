@@ -288,9 +288,10 @@ async function getSpec(
     middlewareHandler.target === "json"
   ) {
     const media =
-      (middlewareHandler.options?.media ?? middlewareHandler.target === "json")
+      middlewareHandler.options?.media ??
+      (middlewareHandler.target === "json"
         ? "application/json"
-        : "multipart/form-data";
+        : "multipart/form-data");
     if (
       !docs.requestBody ||
       !("content" in docs.requestBody) ||
