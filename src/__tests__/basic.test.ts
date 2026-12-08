@@ -633,3 +633,52 @@ describe("default validation error response", () => {
     expect(schema?.required).toEqual(["success", "error", "data"]);
   });
 });
+
+describe("request body media type", () => {
+  it("documents the media type a validator declares, and defaults per target", async () => {
+    const body = z.object({ ticket: z.string() });
+    const app = new Hono()
+      .post(
+        "/declared",
+        describeRoute({ responses: { 303: { description: "See other" } } }),
+        validator("form", body, undefined, {
+          media: "application/x-www-form-urlencoded",
+        }),
+        (c) => c.body(null, 303),
+      )
+      .post(
+        "/form",
+        describeRoute({ responses: { 200: { description: "OK" } } }),
+        validator("form", body),
+        (c) => c.body(null),
+      )
+      .post(
+        "/declared-json",
+        describeRoute({ responses: { 200: { description: "OK" } } }),
+        validator("json", body, undefined, {
+          media: "application/vnd.photon.event+json",
+        }),
+        (c) => c.body(null),
+      )
+      .post(
+        "/json",
+        describeRoute({ responses: { 200: { description: "OK" } } }),
+        validator("json", body),
+        (c) => c.body(null),
+      );
+
+    const specs = await generateSpecs(app);
+    const media = (path: string) =>
+      Object.keys(
+        // biome-ignore lint/suspicious/noExplicitAny: request body shape varies
+        (specs.paths[path]?.post?.requestBody as any)?.content ?? {},
+      );
+
+    expect(media("/declared")).toEqual(["application/x-www-form-urlencoded"]);
+    expect(media("/declared-json")).toEqual([
+      "application/vnd.photon.event+json",
+    ]);
+    expect(media("/form")).toEqual(["multipart/form-data"]);
+    expect(media("/json")).toEqual(["application/json"]);
+  });
+});
