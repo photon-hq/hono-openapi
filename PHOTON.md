@@ -23,7 +23,7 @@ workflows.
 Releases are stable `X.Y.Z` versions. `1.3.1-photon.5` was the last `-photon.N`
 prerelease, and `1.3.1` is the first stable release of that line. Versions are
 computed automatically on merge (use `Release-As: X.Y.Z` in a PR description to
-override). Versions after `1.3.1` are Photon's own and don't follow upstream's
+request a higher minimum version). Versions after `1.3.1` are Photon's own and don't follow upstream's
 numbering, so record the upstream base commit here when syncing. Promotion
 requires every `@photon-hq/*` dependency to be an exact stable version; `1.3.1`
 pins `@photon-hq/standard-openapi@0.2.9`, the first stable release of the
