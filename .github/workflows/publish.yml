@@ -1,34 +1,45 @@
-name: Publish staging
+name: Publish
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      dry_run:
-        type: boolean
-        default: true
-        description: Verify and package only
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
 
 concurrency:
-  group: publish-staging
-  cancel-in-progress: false
+  group: publish-${{ github.event_name == 'push' && 'main' || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   stage:
     if: github.repository == 'photon-hq/hono-openapi'
-    uses: photon-hq/buildspace/.github/workflows/package-stage.yml@6bbaf8bd45dcf21105467ce5ba38e32adb4f18d1
+    uses: photon-hq/buildspace/.github/workflows/package-stage.yml@1e3b1618fb19876302cfa0dab7e7bf8b5abcaaa8
     permissions:
       contents: write
-      packages: write
+      packages: read
       actions: read
       attestations: write
       id-token: write
+      pull-requests: write
     with:
       ci-workflow: test.yml
       verify: pnpm test --run
       pack: node scripts/pack-release.mjs
-      dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      dry-run: ${{ github.event_name == 'pull_request' }}
+      announce-version: true
+
+  promote:
+    needs: stage
+    if: github.event_name == 'push'
+    uses: photon-hq/buildspace/.github/workflows/package-promote.yml@1e3b1618fb19876302cfa0dab7e7bf8b5abcaaa8
+    permissions:
+      contents: write
+      packages: write
+      actions: read
+      attestations: read
+    with:
+      staging-version: ${{ needs.stage.outputs.staging-version }}
+      merge-approves: true

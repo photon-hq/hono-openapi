@@ -13,21 +13,20 @@ route metadata and documentation responses, which can discard components when
 generating another document from the same endpoint. The regression tests cover
 repeated generation and separate apps sharing route or component responses.
 
-Every push to `main` publishes a staging build, `X.Y.Z-staging.<run>.<attempt>`,
-under the `staging` dist-tag and stores its `X.Y.Z` production candidate on a
-`hono-openapi-staging-*` prerelease. To release, run **Promote to production**
-with that staging version and approve the `production` deployment. It publishes
-the stored candidate under `latest` without rebuilding and tags `vX.Y.Z`. See
-buildspace's [package stage and promote](https://github.com/photon-hq/buildspace#package-stage-and-promote)
+Every push to `main` computes the next `X.Y.Z` release version from merged PR
+titles since the latest `vX.Y.Z` tag, verifies and packs the package, and
+publishes it under `latest` with a `vX.Y.Z` tag. Pull requests run the staging
+job in dry-run mode and announce the computed version. See buildspace's
+[package stage and promote](https://github.com/photon-hq/buildspace#package-stage-and-promote)
 workflows.
 
 Releases are stable `X.Y.Z` versions. `1.3.1-photon.5` was the last `-photon.N`
-prerelease, and `1.3.1` is the first stable release of that line. Bump the version
-in a pull request before each promotion; a version is released once. Versions
-after `1.3.1` are Photon's own and don't follow upstream's numbering, so record
-the upstream base commit here when syncing. Promotion requires every
-`@photon-hq/*` dependency to be an exact stable version; `1.3.1` pins
-`@photon-hq/standard-openapi@0.2.9`, the first stable release of the
+prerelease, and `1.3.1` is the first stable release of that line. Versions are
+computed automatically on merge (use `Release-As: X.Y.Z` in a PR description to
+request a higher minimum version). Versions after `1.3.1` are Photon's own and don't follow upstream's
+numbering, so record the upstream base commit here when syncing. Promotion
+requires every `@photon-hq/*` dependency to be an exact stable version; `1.3.1`
+pins `@photon-hq/standard-openapi@0.2.9`, the first stable release of the
 `0.2.9-photon.3` converter line.
 
 `1.3.2` makes a validator's declared `media` set the documented request body media type; an empty `media` counts as unset. Upstream fixed the same bug with a different shape (`options?.media ? [media] : …`), so expect a conflict at that line in `src/handler.ts` when syncing.
