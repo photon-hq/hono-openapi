@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   stage:
     if: github.repository == 'photon-hq/hono-openapi'
-    uses: photon-hq/buildspace/.github/workflows/package-stage.yml@1e3b1618fb19876302cfa0dab7e7bf8b5abcaaa8
+    uses: photon-hq/buildspace/.github/workflows/package-stage.yml@b7f761f827afe825ecc7068f9954c87d4f900b4a
     permissions:
       contents: write
       packages: read
@@ -34,7 +34,7 @@ jobs:
   promote:
     needs: stage
     if: github.event_name == 'push'
-    uses: photon-hq/buildspace/.github/workflows/package-promote.yml@1e3b1618fb19876302cfa0dab7e7bf8b5abcaaa8
+    uses: photon-hq/buildspace/.github/workflows/package-promote.yml@b7f761f827afe825ecc7068f9954c87d4f900b4a
     permissions:
       contents: write
       packages: write
